@@ -17,7 +17,7 @@
             <li class="nav-item">
               <button class="nav-link challenge-submissions" data-bs-target="#submissions" @click="showSubmissions()">
                 {% if solves != None %}
-                  Submissions
+                  作答紀錄
                 {% endif %}
               </button>
             </li>
@@ -46,12 +46,16 @@
 
       <div>
         <div class="tab-content">
-          <div role="tabpanel" class="tab-pane fade show active" id="challenge">
+          {% set unlocked_cost = (hints | selectattr("unlocked") | sum(attribute="cost")) if hints else 0 %}
+          <div role="tabpanel" class="tab-pane fade show active" id="challenge"
+               x-data="{ liveValue: {{ challenge.value - unlocked_cost }}, applied: [] }"
+               @hint-unlocked="if (!applied.includes($event.detail.id)) { applied.push($event.detail.id); liveValue -= $event.detail.cost; }">
             <h2 class="challenge-name text-center pt-3">
               {{ challenge.name }}
             </h2>
             <h3 class="challenge-value text-center">
-              {{ challenge.value }}
+              {# 顯示「目前可獲得的分數」：題目分數扣掉已開提示成本，開提示時即時更新 #}
+              <span x-text="liveValue">{{ challenge.value - unlocked_cost }}</span>
             </h3>
 
 
@@ -107,20 +111,33 @@
               <div class="challenge-hints hint-row row">
                 <div class="col-12 mb-3">
                 {% for hint in hints | sort(attribute="cost") %}
-                  <div x-data="Hint" x-init="id = {{ hint.id }}">
+                  <div x-data="Hint" x-init="id = {{ hint.id }}" class="aisp-hint"
+                       x-effect="if (html) $dispatch('hint-unlocked', { id: {{ hint.id }}, cost: {{ hint.cost }}, challengeId: {{ challenge.id }} })">
                     {% if hint.content %}
-                    <details>
-                      <summary>{% trans %}View Hint{% endtrans %}{% if hint.title %}: {{ hint.title }}{% endif %}</summary>
-                      <div>{{ hint.html | safe }}</div>
+                    <details class="aisp-hint-details aisp-hint-unlocked">
+                      <summary>
+                        <i class="fas fa-lock-open"></i>
+                        提示 {{ loop.index }}{% if hint.title %}：{{ hint.title }}{% endif %}
+                        {% if hint.unlocked %}
+                        <span class="aisp-hint-cost">（已開啟，已扣 {{ hint.cost }} 分）</span>
+                        {% else %}
+                        <span class="aisp-hint-cost">（已解出，免費檢視）</span>
+                        {% endif %}
+                      </summary>
+                      <div class="aisp-hint-body">{{ hint.html | safe }}</div>
                     </details>
                     {% else %}
-                    <details @toggle="showHint(event)">
-                      {% if hint.title %}
-                      <summary>{{ hint.title }} (Cost: {{ hint.cost }} point{{ hint.cost|pluralize }})</summary>
-                      {% else %}
-                      <summary>Unlock Hint for {{ hint.cost }} point{{ hint.cost|pluralize }}</summary>
-                      {% endif %}
-                      <div x-html="html"></div>
+                    <details @toggle="showHint(event)" class="aisp-hint-details aisp-hint-locked">
+                      <summary>
+                        <i class="fas fa-lock"></i>
+                        解鎖提示 {{ loop.index }}{% if hint.title %}：{{ hint.title }}{% endif %}
+                        <span class="aisp-hint-cost">（開啟將扣 {{ hint.cost }} 分）</span>
+                      </summary>
+                      <div class="aisp-hint-warning">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        開啟後將立即從你的總分扣除 <strong>{{ hint.cost }}</strong> 分，且無法還原。
+                      </div>
+                      <div class="aisp-hint-body" x-html="html"></div>
                     </details>
                     {% endif %}
                   </div>

@@ -9,11 +9,13 @@ from CTFd.exceptions.challenges import (
     ChallengeUpdateException,
 )
 from CTFd.models import (
+    Awards,
     ChallengeFiles,
     Challenges,
     Fails,
     Flags,
     Hints,
+    HintUnlocks,
     Partials,
     Ratelimiteds,
     Solves,
@@ -269,6 +271,33 @@ class BaseChallenge(object):
             raise ChallengeSolveException(
                 f"Duplicate solve for user {user.id} on challenge {challenge.id}"
             ) from e
+
+        # AiSP 客製：提示只在「解出該題」時扣分（開提示不會讓總分變負）。
+        # 解出時，把該帳號在本題已開啟的提示成本以一筆負 Award 計入，
+        # 使解題淨得 = 題目分數 − 已開提示成本。
+        account_id = team.id if team else user.id
+        unlocked_hint_cost = (
+            db.session.query(db.func.sum(Hints.cost))
+            .join(HintUnlocks, HintUnlocks.target == Hints.id)
+            .filter(
+                Hints.challenge_id == challenge.id,
+                HintUnlocks.type == "hints",
+                HintUnlocks.account_id == account_id,
+            )
+            .scalar()
+        )
+        if unlocked_hint_cost:
+            db.session.add(
+                Awards(
+                    user_id=user.id,
+                    team_id=team.id if team else None,
+                    name=f"提示扣分：{challenge.name}",
+                    description=f"解出「{challenge.name}」時扣除已開啟提示成本",
+                    value=-int(unlocked_hint_cost),
+                    category=challenge.category,
+                )
+            )
+            db.session.commit()
 
         # If the challenge is dynamic we should calculate a new value
         if challenge.function in DECAY_FUNCTIONS:

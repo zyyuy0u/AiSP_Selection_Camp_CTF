@@ -1,0 +1,519 @@
+/* =====================================================================
+   AiSP CTF — CyberRange 風格主題 skin
+   靈感：HITCON 2025 CyberRange x CTF（深色底、霓虹青綠、賽博網格）
+   自足設計：不依賴任何外部字型 / CDN，純內網可運行。
+   載入於 base.html，覆蓋 core 主題的 Bootstrap 樣式。
+   ===================================================================== */
+
+:root {
+  /* 參考 HITCON Cyber Range x CTF 2025：深藍夜城 + 電光青 */
+  --aisp-bg: #050914;
+  --aisp-bg-2: #0a1226;
+  --aisp-surface: #0d1730;
+  --aisp-surface-2: #122043;
+  --aisp-border: #1b2f5a;
+  --aisp-border-glow: rgba(28, 231, 255, 0.45);
+  --aisp-cyan: #1ce7ff;
+  --aisp-cyan-soft: #7af3ff;
+  --aisp-cyan-deep: #0aa5ff;
+  --aisp-green: #34ffc3;
+  --aisp-green-soft: #6ee7b7;
+  --aisp-magenta: #f472b6;
+  --aisp-danger: #fb7185;
+  --aisp-text: #eaf2ff;
+  --aisp-muted: #8ea6cf;
+  --aisp-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Fira Code",
+    Menlo, Consolas, "Courier New", monospace;
+  --aisp-sans: -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", Roboto, sans-serif;
+}
+
+/* ---- 全站底：深色 + 賽博網格 + 微光 ---------------------------------- */
+/* 深色底統一放在 html：html 背景恆滿版，body 設透明後 #aisp-bg 才能透出整個視窗 */
+html {
+  background-color: var(--aisp-bg) !important;
+}
+html,
+body {
+  color: var(--aisp-text) !important;
+  font-family: var(--aisp-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* body 透明（背景改由 html 呈現），並保留浮動膠囊導覽列的上緣留白 */
+body {
+  background: transparent !important;
+  padding-top: 92px !important;
+}
+
+/* ---- PixelBlast 動態背景 canvas（最底層，不攔截點擊）---------------- */
+#aisp-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+#aisp-bg canvas {
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0.85;
+}
+
+html {
+  background-image:
+    radial-gradient(1100px 620px at 12% -12%, rgba(28, 231, 255, 0.16), transparent 60%),
+    radial-gradient(1000px 700px at 100% -5%, rgba(10, 165, 255, 0.16), transparent 58%),
+    radial-gradient(800px 600px at 50% 120%, rgba(52, 255, 195, 0.06), transparent 60%),
+    linear-gradient(rgba(27, 47, 90, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27, 47, 90, 0.35) 1px, transparent 1px);
+  background-size: auto, auto, auto, 46px 46px, 46px 46px;
+  background-position: center, center, center, center, center;
+  background-attachment: fixed;
+}
+
+main[role="main"] {
+  min-height: 70vh;
+}
+
+/* ---- 連結 & 通用強調 ------------------------------------------------- */
+a {
+  color: var(--aisp-cyan);
+  text-decoration: none;
+  transition: color 0.15s ease, text-shadow 0.15s ease;
+}
+a:hover {
+  color: var(--aisp-cyan-soft);
+  text-shadow: 0 0 8px var(--aisp-border-glow);
+}
+
+::selection {
+  background: rgba(34, 211, 238, 0.28);
+  color: #fff;
+}
+
+/* 標題用等寬，帶科技感 */
+h1, h2, h3, .navbar-brand {
+  font-family: var(--aisp-mono);
+  letter-spacing: 0.02em;
+}
+
+/* ---- 導覽列：浮動玻璃膠囊（參考 HITCON 頂部懸浮列）------------------- */
+.navbar.fixed-top {
+  top: 14px;
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  width: auto;
+  border-radius: 20px;
+  padding: 0.35rem 0.75rem;
+  background: linear-gradient(180deg, rgba(18, 32, 67, 0.72), rgba(10, 18, 38, 0.72)) !important;
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border: 1px solid rgba(28, 231, 255, 0.28);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+    0 10px 40px rgba(0, 0, 0, 0.55),
+    0 0 34px rgba(28, 231, 255, 0.12);
+}
+nav.navbar:not(.fixed-top) {
+  background: rgba(10, 18, 38, 0.82) !important;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--aisp-border);
+}
+
+.navbar-brand {
+  font-weight: 800;
+  color: var(--aisp-text) !important;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 14px var(--aisp-border-glow);
+}
+.navbar-brand::before {
+  content: "◈ ";
+  color: var(--aisp-cyan);
+}
+
+.navbar-dark .navbar-nav .nav-link {
+  color: var(--aisp-muted) !important;
+  position: relative;
+  transition: color 0.15s ease;
+}
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link:focus {
+  color: var(--aisp-cyan-soft) !important;
+}
+.navbar-dark .navbar-nav .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  bottom: 2px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--aisp-cyan), var(--aisp-green));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s ease;
+  border-radius: 2px;
+}
+.navbar-dark .navbar-nav .nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* ---- Hero / Jumbotron（參考 HITCON 巨型標題 + 科技角框）-------------- */
+.jumbotron {
+  background:
+    radial-gradient(700px 300px at 22% 0%, rgba(28, 231, 255, 0.22), transparent 70%),
+    radial-gradient(700px 320px at 85% 10%, rgba(10, 165, 255, 0.18), transparent 70%),
+    linear-gradient(135deg, var(--aisp-bg-2), var(--aisp-surface)) !important;
+  border: 1px solid rgba(28, 231, 255, 0.18);
+  border-radius: 16px;
+  margin: 16px;
+  padding: 4rem 2rem 3.4rem;
+  position: relative;
+  overflow: hidden;
+  background-image:
+    linear-gradient(rgba(28, 231, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(28, 231, 255, 0.06) 1px, transparent 1px);
+  background-size: 34px 34px, 34px 34px;
+}
+/* 內嵌框線 + 四角科技括號（乾淨對稱，不用方形光暈）*/
+.jumbotron::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(28, 231, 255, 0.22);
+  border-radius: 10px;
+  pointer-events: none;
+}
+/* 四個角落的 L 形括號：用 conic-gradient 描邊，四角一致、無外溢光暈 */
+.jumbotron::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+  --b: 2px;    /* 括號線寬 */
+  --l: 22px;   /* 括號臂長 */
+  background:
+    /* 左上 */
+    linear-gradient(var(--aisp-cyan), var(--aisp-cyan)) top left / var(--l) var(--b) no-repeat,
+    linear-gradient(var(--aisp-cyan), var(--aisp-cyan)) top left / var(--b) var(--l) no-repeat,
+    /* 右上 */
+    linear-gradient(var(--aisp-cyan), var(--aisp-cyan)) top right / var(--l) var(--b) no-repeat,
+    linear-gradient(var(--aisp-cyan), var(--aisp-cyan)) top right / var(--b) var(--l) no-repeat,
+    /* 左下 */
+    linear-gradient(var(--aisp-cyan), var(--aisp-cyan)) bottom left / var(--l) var(--b) no-repeat,
+    linear-gradient(var(--aisp-cyan), var(--aisp-cyan)) bottom left / var(--b) var(--l) no-repeat,
+    /* 右下 */
+    linear-gradient(var(--aisp-cyan), var(--aisp-cyan)) bottom right / var(--l) var(--b) no-repeat,
+    linear-gradient(var(--aisp-cyan), var(--aisp-cyan)) bottom right / var(--b) var(--l) no-repeat;
+}
+.jumbotron h1 {
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  color: #fff;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 8px rgba(28, 231, 255, 0.9),
+    0 0 28px rgba(28, 231, 255, 0.55),
+    0 0 54px rgba(10, 165, 255, 0.4);
+}
+.jumbotron h1::before {
+  content: "> ";
+  font-style: normal;
+  color: var(--aisp-cyan);
+  -webkit-text-fill-color: var(--aisp-cyan);
+}
+/* 首頁大標語（若頁面有 display-* 標題）也套用電光青 */
+.jumbotron .lead {
+  color: var(--aisp-cyan-soft);
+}
+
+/* ---- 題目卡片 ------------------------------------------------------- */
+.category-header h3 {
+  color: var(--aisp-cyan);
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  display: inline-block;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, var(--aisp-cyan), transparent) 1;
+}
+.category-header h3::before {
+  content: "// ";
+  color: var(--aisp-muted);
+}
+
+.challenge-button.btn,
+.challenge-button.btn-dark {
+  --bs-btn-bg: var(--aisp-surface);
+  background: linear-gradient(160deg, var(--aisp-surface), var(--aisp-bg-2)) !important;
+  border: 1px solid var(--aisp-border) !important;
+  border-radius: 14px !important;
+  color: var(--aisp-text) !important;
+  min-height: 118px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.challenge-button.btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--aisp-cyan), var(--aisp-green));
+  opacity: 0.65;
+}
+.challenge-button.btn:hover {
+  transform: translateY(-4px);
+  border-color: var(--aisp-border-glow) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55),
+    0 0 0 1px var(--aisp-border-glow),
+    0 0 24px rgba(34, 211, 238, 0.25);
+}
+.challenge-button .challenge-inner p {
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--aisp-text);
+  margin-bottom: 0.4rem;
+}
+.challenge-button .challenge-inner span {
+  font-family: var(--aisp-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--aisp-cyan);
+  text-shadow: 0 0 12px var(--aisp-border-glow);
+}
+.challenge-button .challenge-inner span::after {
+  content: " 分";
+  font-size: 0.8rem;
+  color: var(--aisp-muted);
+  text-shadow: none;
+}
+
+/* 已解出 */
+.challenge-button.challenge-solved {
+  border-color: rgba(52, 255, 195, 0.45) !important;
+}
+.challenge-button.challenge-solved::before {
+  background: var(--aisp-green);
+  opacity: 1;
+}
+.challenge-button.challenge-solved::after {
+  content: "✓ 已解出";
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 0.7rem;
+  font-family: var(--aisp-mono);
+  color: var(--aisp-green);
+}
+.challenge-button.challenge-solved .challenge-inner span {
+  color: var(--aisp-green);
+}
+
+/* ---- 卡片 / modal / 面板 -------------------------------------------- */
+.modal-content,
+.card {
+  background: var(--aisp-surface) !important;
+  border: 1px solid var(--aisp-border) !important;
+  border-radius: 14px !important;
+  color: var(--aisp-text) !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+.modal-header,
+.card-header {
+  border-bottom: 1px solid var(--aisp-border) !important;
+  background: transparent !important;
+}
+.modal-header .modal-title,
+.challenge-name {
+  font-family: var(--aisp-mono);
+  color: #fff;
+}
+.modal-footer {
+  border-top: 1px solid var(--aisp-border) !important;
+}
+
+/* 題目分數（modal 內） */
+.challenge-value {
+  color: var(--aisp-cyan);
+  font-family: var(--aisp-mono);
+  font-weight: 700;
+}
+
+/* ---- 提示（hint）--------------------------------------------------- */
+.aisp-hint {
+  margin-bottom: 0.75rem;
+}
+.aisp-hint-details {
+  border: 1px solid var(--aisp-border);
+  border-radius: 10px;
+  background: var(--aisp-bg-2);
+  overflow: hidden;
+}
+.aisp-hint-details > summary {
+  cursor: pointer;
+  padding: 0.7rem 1rem;
+  list-style: none;
+  font-weight: 600;
+  color: var(--aisp-text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: background 0.15s ease;
+}
+.aisp-hint-details > summary::-webkit-details-marker {
+  display: none;
+}
+.aisp-hint-locked > summary:hover {
+  background: rgba(251, 113, 133, 0.08);
+}
+.aisp-hint-locked > summary i {
+  color: var(--aisp-danger);
+}
+.aisp-hint-unlocked > summary i {
+  color: var(--aisp-green);
+}
+.aisp-hint-cost {
+  margin-left: auto;
+  font-family: var(--aisp-mono);
+  font-size: 0.82rem;
+  color: var(--aisp-danger);
+  font-weight: 700;
+}
+.aisp-hint-unlocked .aisp-hint-cost {
+  color: var(--aisp-muted);
+}
+.aisp-hint-warning {
+  padding: 0.55rem 1rem;
+  background: rgba(251, 113, 133, 0.10);
+  border-top: 1px dashed rgba(251, 113, 133, 0.4);
+  color: var(--aisp-danger);
+  font-size: 0.86rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.aisp-hint-warning strong {
+  color: #fff;
+}
+.aisp-hint-body {
+  padding: 0.7rem 1rem;
+  color: var(--aisp-text);
+  border-top: 1px solid var(--aisp-border);
+}
+
+/* ---- 按鈕 ----------------------------------------------------------- */
+.btn-primary {
+  --bs-btn-bg: var(--aisp-cyan);
+  --bs-btn-border-color: var(--aisp-cyan);
+  --bs-btn-hover-bg: var(--aisp-cyan-soft);
+  --bs-btn-hover-border-color: var(--aisp-cyan-soft);
+  --bs-btn-active-bg: var(--aisp-cyan-soft);
+  --bs-btn-color: #04121a;
+  --bs-btn-hover-color: #04121a;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(34, 211, 238, 0.28);
+}
+.btn-success {
+  --bs-btn-bg: var(--aisp-green);
+  --bs-btn-border-color: var(--aisp-green);
+  --bs-btn-color: #04160f;
+}
+
+/* ---- 表單 ----------------------------------------------------------- */
+.form-control,
+.form-select {
+  background: var(--aisp-bg-2) !important;
+  border: 1px solid var(--aisp-border) !important;
+  color: var(--aisp-text) !important;
+  border-radius: 10px !important;
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--aisp-cyan) !important;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18) !important;
+  background: var(--aisp-bg-2) !important;
+  color: var(--aisp-text) !important;
+}
+.form-control::placeholder {
+  color: var(--aisp-muted);
+}
+label,
+.form-label {
+  color: var(--aisp-muted);
+  font-size: 0.9rem;
+}
+
+/* ---- 記分板表格 ----------------------------------------------------- */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--aisp-text);
+  color: var(--aisp-text);
+}
+.table thead th {
+  color: var(--aisp-cyan);
+  border-bottom: 2px solid var(--aisp-border) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.82rem;
+  font-family: var(--aisp-mono);
+}
+.table td,
+.table th {
+  border-color: var(--aisp-border) !important;
+}
+.table-hover tbody tr:hover {
+  background: rgba(34, 211, 238, 0.06) !important;
+}
+
+/* ---- 頁尾 ----------------------------------------------------------- */
+.footer {
+  background: transparent;
+  border-top: 1px solid var(--aisp-border);
+  margin-top: 3rem;
+  padding: 1.5rem 0;
+}
+.footer .text-muted {
+  color: var(--aisp-muted) !important;
+}
+
+/* ---- 徽章 / 進度 ---------------------------------------------------- */
+.badge.bg-danger {
+  background: var(--aisp-danger) !important;
+}
+.progress {
+  background: var(--aisp-bg-2);
+  border: 1px solid var(--aisp-border);
+}
+.progress-bar {
+  background: linear-gradient(90deg, var(--aisp-cyan), var(--aisp-green));
+}
+
+/* ---- 捲動軸 --------------------------------------------------------- */
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+::-webkit-scrollbar-track {
+  background: var(--aisp-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--aisp-border);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--aisp-cyan);
+}
+
+/* ---- 尊重減少動態偏好 ---------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

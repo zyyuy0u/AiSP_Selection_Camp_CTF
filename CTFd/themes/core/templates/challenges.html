@@ -16,10 +16,11 @@
       </div>
     </div>
 
-    <div 
-      x-data="ChallengeBoard" 
-      @load-challenges.window="loadChallenges()" 
+    <div
+      x-data="ChallengeBoard"
+      @load-challenges.window="loadChallenges()"
       @load-challenge.window="loadChallenge($event.detail)"
+      @hint-unlocked="challenges.forEach(c => { if (c.id === $event.detail.challengeId) c.value -= $event.detail.cost })"
     >
       <div
           x-ref="challengeWindow" id="challenge-window" class="modal fade" tabindex="-1" role="dialog" x-data=""

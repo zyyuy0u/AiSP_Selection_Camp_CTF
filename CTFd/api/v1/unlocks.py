@@ -114,19 +114,23 @@ class UnlockList(Resource):
             if not is_admin() and not can_access_challenge(target.challenge, user):
                 abort(404)
 
+            # AiSP 營隊客製：允許分數不足（含 0 分）的學生開啟提示，
+            # 開啟即從總分扣除對應分數（可為負），符合「開提示即扣分」的規則。
+            # 原生「分數不足即擋下」的限制在此停用。
+            #
             # We should use the team's score if in teams mode
             # user.account gives the appropriate account based on team mode
             # Use get_score with admin to get the account's full score value
-            if target.cost > user.account.get_score(admin=True):
-                return (
-                    {
-                        "success": False,
-                        "errors": {
-                            "score": "You do not have enough points to unlock this hint"
-                        },
-                    },
-                    400,
-                )
+            # if target.cost > user.account.get_score(admin=True):
+            #     return (
+            #         {
+            #             "success": False,
+            #             "errors": {
+            #                 "score": "You do not have enough points to unlock this hint"
+            #             },
+            #         },
+            #         400,
+            #     )
 
             schema = UnlockSchema()
             response = schema.load(req, session=db.session)
@@ -152,18 +156,9 @@ class UnlockList(Resource):
 
             db.session.add(response.data)
 
-            award_schema = AwardSchema()
-            award = {
-                "user_id": user.id,
-                "team_id": user.team_id,
-                "name": target.name,
-                "description": target.description,
-                "value": (-target.cost),
-                "category": target.category,
-            }
-
-            award = award_schema.load(award)
-            db.session.add(award.data)
+            # AiSP 客製：開啟提示「不」立即從總分扣分（避免總分變負）。
+            # 改為在「解出該題」時，才把已開提示成本計入（見 CTFd/plugins/challenges
+            # 的 solve：解題淨得 = 題目分數 − 已開提示成本）。此處只記錄解鎖，不建負 Award。
             db.session.commit()
             clear_standings()
 

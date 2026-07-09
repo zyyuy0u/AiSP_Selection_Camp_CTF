@@ -173,6 +173,21 @@ class ChallengeList(Resource):
             user = None
             user_solves = set()
 
+        # AiSP：計算每題「該使用者已付費解鎖提示」的成本總和，
+        # 讓題目牆卡片顯示的分數＝原分數－已扣提示分數（與題目視窗上方一致）。
+        hint_deductions = {}
+        if user is not None and not admin_view:
+            for cid, cost in (
+                db.session.query(Hints.challenge_id, Hints.cost)
+                .join(HintUnlocks, HintUnlocks.target == Hints.id)
+                .filter(
+                    HintUnlocks.type == "hints",
+                    HintUnlocks.account_id == user.account_id,
+                )
+                .all()
+            ):
+                hint_deductions[cid] = hint_deductions.get(cid, 0) + cost
+
         # Aggregate the query results into the hashes defined at the top of
         # this block for later use
         if scores_visible() and accounts_visible():
@@ -260,7 +275,7 @@ class ChallengeList(Resource):
                     "id": challenge.id,
                     "type": challenge_type.name,
                     "name": challenge.name,
-                    "value": challenge.value,
+                    "value": challenge.value - hint_deductions.get(challenge.id, 0),
                     "position": challenge.position,
                     "solves": solve_counts.get(challenge.id, solve_count_dfl),
                     "solved_by_me": challenge.id in user_solves,
@@ -466,18 +481,32 @@ class Challenge(Resource):
         else:
             files = [url_for("views.files", path=f.location) for f in chal.files]
 
+        # AiSP：已解出該題者可免費檢視提示（不扣分、不跳警告）→ 直接帶 content。
+        # 另加 unlocked 旗標標記「真正付費解鎖」的提示，供前端計算面板/題目分數用。
+        challenge_solved = authed() and chal.id in get_solve_ids_for_user_id(
+            user_id=get_current_user().id
+        )
         for hint in Hints.query.filter_by(challenge_id=chal.id).all():
-            if hint.id in unlocked_hints or ctf_ended():
+            unlocked = hint.id in unlocked_hints
+            if unlocked or ctf_ended() or challenge_solved:
                 hints.append(
                     {
                         "id": hint.id,
                         "cost": hint.cost,
                         "title": hint.title,
                         "content": hint.content,
+                        "unlocked": unlocked,
                     }
                 )
             else:
-                hints.append({"id": hint.id, "cost": hint.cost, "title": hint.title})
+                hints.append(
+                    {
+                        "id": hint.id,
+                        "cost": hint.cost,
+                        "title": hint.title,
+                        "unlocked": False,
+                    }
+                )
 
         response = chal_class.read(challenge=chal)
 
@@ -574,13 +603,22 @@ class Challenge(Resource):
         response["solution_id"] = solution_id
         response["solution_state"] = solution_state
 
+        # 建構給模板用的 Hints 物件：把非欄位的 unlocked 旗標抽出、改設為物件屬性，
+        # 避免 Hints(**h) 因未知欄位報錯，同時讓模板能讀 hint.unlocked。
+        def _hint_for_template(h):
+            data = dict(h)
+            is_unlocked = data.pop("unlocked", False)
+            obj = Hints(**data)
+            obj.unlocked = is_unlocked
+            return obj
+
         response["view"] = render_template(
             chal_class.templates["view"].lstrip("/"),
             solves=solve_count,
             solved_by_me=solved_by_user,
             files=files,
             tags=tags,
-            hints=[Hints(**h) for h in hints],
+            hints=[_hint_for_template(h) for h in hints],
             rating=rating,
             ratings=rating_info,
             max_attempts=chal.max_attempts,

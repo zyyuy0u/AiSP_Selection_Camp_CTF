@@ -14,9 +14,8 @@ services:
       - ERROR_LOG=-
       - REVERSE_PROXY=true
     volumes:
-      - .data/CTFd/logs:/var/log/CTFd
-      - .data/CTFd/uploads:/var/uploads
-      - .:/opt/CTFd:ro
+      - ctfd_logs:/var/log/CTFd
+      - ctfd_uploads:/var/uploads
     depends_on:
       permissions:
         condition: service_completed_successfully
@@ -28,13 +27,12 @@ services:
         default:
         internal:
 
-  # TODO: CTFd 4.0 Migrate to named volumes. Users will likely need to manually migrate existing files
   permissions:
     image: alpine:3.23
     user: root
     volumes:
-      - .data/CTFd/logs:/var/log/CTFd
-      - .data/CTFd/uploads:/var/uploads
+      - ctfd_logs:/var/log/CTFd
+      - ctfd_uploads:/var/uploads
     command: chown -R 1001:1001 /var/uploads /var/log/CTFd
 
   nginx:
@@ -57,7 +55,7 @@ services:
       - MARIADB_DATABASE=ctfd
       - MARIADB_AUTO_UPGRADE=1
     volumes:
-      - .data/mysql:/var/lib/mysql
+      - mysql_data:/var/lib/mysql
     networks:
         internal:
     # This command is required to set important mariadb defaults
@@ -67,11 +65,102 @@ services:
     image: redis:4
     restart: always
     volumes:
-    - .data/redis:/data
+    - redis_data:/data
     networks:
         internal:
+
+  # ---- AiSP 營隊：一次性初始化（建立 5 題、flag、提示、繁中設定）----
+  seed:
+    build: .
+    depends_on:
+      ctfd:
+        condition: service_started
+    environment:
+      - CTFD_URL=http://ctfd:8000
+      - CHALLENGE_HOST=${CHALLENGE_HOST:-127.0.0.1}
+      - ADMIN_NAME=${ADMIN_NAME:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-AiSPadmin2026!}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@aisp.local}
+    entrypoint: ["python", "/opt/CTFd/seed/seed.py"]
+    restart: "no"
+    networks:
+        default:
+
+  # ---- AiSP 營隊：5 個漏洞題目 web app（學員以 host:port 存取）----
+  chal-sqli:
+    build: ./challenges/01-sqli
+    restart: always
+    ports:
+      - "8101:5000"
+    networks:
+        default:
+
+  chal-cmdi:
+    build: ./challenges/02-cmdi
+    restart: always
+    ports:
+      - "8102:5000"
+    # ---- 命令注入題的執行期硬化（縱深防禦）----
+    read_only: true                # 整個容器檔案系統唯讀 → 玩家無法刪除/竄改 flag 或任何檔案
+    tmpfs:
+      - /tmp                       # 僅 /tmp 為可寫的暫存記憶體
+    security_opt:
+      - no-new-privileges:true     # 禁止任何提權（setuid/setcap 無效）
+    cap_drop:
+      - ALL                        # 丟掉所有 Linux capability
+    sysctls:
+      net.ipv4.ping_group_range: "0 2147483647"  # 讓非 root 仍可用 ping（免 cap_net_raw）
+    networks:
+        default:
+
+  chal-flag-redirect:
+    build: ./challenges/03-flag-redirect
+    restart: always
+    ports:
+      - "8103:5000"
+    networks:
+        default:
+
+  chal-source:
+    build: ./challenges/04-source
+    restart: always
+    ports:
+      - "8104:5000"
+    networks:
+        default:
+
+  chal-base64-path:
+    build: ./challenges/05-base64-path
+    restart: always
+    ports:
+      - "8105:5000"
+    networks:
+        default:
+
+  # ---- 站內學習網站（取代外部參考連結）----
+  learn:
+    build: ./learn
+    restart: always
+    ports:
+      - "8110:5000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+        default:
 
 networks:
     default:
     internal:
         internal: true
+
+# 資料改用 Docker named volumes（跨 Mac/Windows/Linux 可攜、避免 Windows bind mount 權限問題）
+volumes:
+    mysql_data:
+    redis_data:
+    ctfd_logs:
+    ctfd_uploads:

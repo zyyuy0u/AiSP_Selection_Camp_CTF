@@ -12,6 +12,8 @@
     {{ Assets.css("assets/scss/main.scss") }}
   {% endblock %}
 
+  <link rel="stylesheet" href="/themes/core/static/css/aisp.css">
+
   {{ Plugins.styles }}
 
   {{ Assets.js("assets/js/color_mode_switcher.js", type=None) }}
@@ -40,6 +42,7 @@
   {{ Configs.theme_header }}
 </head>
 <body>
+<div id="aisp-bg" aria-hidden="true"></div>
 {% include "components/navbar.html" %}
 
 <main role="main">
@@ -68,5 +71,7 @@
 {{ Plugins.scripts }}
 
 {{ Configs.theme_footer }}
+
+<script type="module" src="/themes/core/static/js/vendor/pixelblast-bg.js"></script>
 </body>
 </html>
