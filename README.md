@@ -1,8 +1,6 @@
 # AiSP 甄選營隊 CTF
 
-為 AiSP 甄選營隊打造的**一鍵部署 CTF 平台**，以 [CTFd](https://github.com/CTFd/CTFd) 為基礎客製。繁體中文介面、HITCON CyberRange 風格 UI、5 道 Web 入門題、站內學習網站、以及「解題才扣提示分」的計分機制。純內網、離線可運行。
-
-> ⚠️ **安全提醒**：本 repo 內含**所有題目的 flag** 與**管理者預設密碼**。請將此 repo 設為 **private**，並在正式活動前修改 `.env` 內的 `ADMIN_PASSWORD`。
+為 AiSP 甄選營隊打造的**一鍵部署 CTF 平台**，以 [CTFd](https://github.com/CTFd/CTFd) 為基礎客製。繁體中文介面、客製深色賽博風 UI、5 道 Web 入門題、站內學習網站、以及「解題才扣提示分」的計分機制。純內網、離線可運行。
 
 ---
 
@@ -10,7 +8,7 @@
 
 - 🚀 **一鍵部署**：`docker compose up -d --build`，自動建立資料庫、5 題、提示、繁中設定
 - 🌐 **純內網**：不連任何外部網站 / CDN，離線可跑
-- 🎨 **客製 UI**：深色賽博風、浮動膠囊導覽列、PixelBlast 動態背景（參考 HITCON Cyber Range x CTF 2025）
+- 🎨 **客製 UI**：深色賽博風、浮動膠囊導覽列、PixelBlast 動態背景
 - 🇹🇼 **全繁體中文**
 - 💡 **提示計分**：開提示**不扣總分**（不會變負）；**解出該題時**才扣（解題淨得 = 題目分數 − 已開提示成本）
 - 📚 **站內學習網站**：5 個主題的入門教材（新手向），取代外部連結
@@ -101,5 +99,4 @@ docker compose down -v            # 停止並清空所有資料
 ## 授權與致謝
 
 - 基於 [CTFd](https://github.com/CTFd/CTFd)（Apache-2.0），詳見 [`LICENSE`](LICENSE)
-- UI 靈感來自 HITCON Cyber Range x CTF 2025
 - 客製與題目：AiSP 甄選營隊
