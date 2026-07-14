@@ -101,15 +101,8 @@ def set_locale(session, headers):
     print(f"[locale] zh_Hant_TW -> {r.status_code}", flush=True)
 
 
-def existing_challenge_names(session):
-    r = session.get(CTFD_URL + "/api/v1/challenges?view=admin")
-    try:
-        return {c["name"] for c in r.json().get("data", [])}
-    except Exception:
-        return set()
-
-
-def create_challenge(session, headers, ch):
+def build_desc(ch):
+    """依目前的 CHALLENGE_HOST 組出題目網址（connection_info）與含站內學習連結的描述。"""
     conn = f"http://{CHALLENGE_HOST}:{ch['port']}"
     learn_url = f"http://{CHALLENGE_HOST}:{LEARN_PORT}{ch['learn_path']}"
     desc = (
@@ -118,6 +111,35 @@ def create_challenge(session, headers, ch):
         + f"🔗 **題目網址**： {conn}\n\n"
         + f"📚 **參考學習資源（站內）**： [{ch['ref_title']}]({learn_url})"
     )
+    return conn, desc
+
+
+def existing_challenges(session):
+    """回傳 {題目名稱: id}，供判斷是否已存在、以及更新用。"""
+    r = session.get(CTFD_URL + "/api/v1/challenges?view=admin")
+    try:
+        return {c["name"]: c["id"] for c in r.json().get("data", [])}
+    except Exception:
+        return {}
+
+
+def update_challenge(session, headers, cid, ch):
+    """已存在的題目：依目前 CHALLENGE_HOST 更新題目網址、站內學習連結與分數
+    （改了 .env 的 IP 再重跑 seed，題目裡顯示的 IP 就會跟著改）。"""
+    conn, desc = build_desc(ch)
+    r = session.patch(
+        CTFD_URL + f"/api/v1/challenges/{cid}",
+        json={"connection_info": conn, "description": desc, "value": ch["value"]},
+        headers=headers,
+    )
+    print(
+        f"[chal] {ch['name']} (id {cid}) 已存在 → 更新網址/連結/分數 [{r.status_code}]",
+        flush=True,
+    )
+
+
+def create_challenge(session, headers, ch):
+    conn, desc = build_desc(ch)
     payload = {
         "name": ch["name"],
         "category": ch["category"],
@@ -164,12 +186,13 @@ def main():
     headers = api_headers(s)
     set_locale(s, headers)
 
-    have = existing_challenge_names(s)
+    have = existing_challenges(s)
     for ch in CHALLENGES:
         if ch["name"] in have:
-            print(f"[chal] {ch['name']} 已存在，略過", flush=True)
-            continue
-        create_challenge(s, headers, ch)
+            # 已存在 → 依目前 CHALLENGE_HOST 更新網址/連結/分數（不重建 flag/提示）
+            update_challenge(s, headers, have[ch["name"]], ch)
+        else:
+            create_challenge(s, headers, ch)
 
     print("[done] AiSP CTFd 初始化完成", flush=True)
 
