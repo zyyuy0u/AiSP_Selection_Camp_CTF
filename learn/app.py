@@ -34,6 +34,12 @@ TOPICS = [
         "title": "Base64 編碼",
         "tagline": "認出像亂碼的英數字串，並用紙筆把 SGk= 算回 Hi。",
     },
+    {
+        "slug": "cookie",
+        "path": "/cookie",
+        "title": "Cookie 與前端信任",
+        "tagline": "看懂瀏覽器怎麼保管、送出 cookie，以及為什麼伺服器不能盲目相信它。",
+    },
 ]
 
 
@@ -346,6 +352,64 @@ curl -I localhost:5000/some-path</code></pre>
             },
         ],
     },
+    "cookie": {
+        "title": "Cookie 與前端信任",
+        "subtitle": "這頁在講網站怎麼請瀏覽器幫忙保管一小段資料，以及為什麼伺服器不能只看那段資料就決定你是誰。",
+        "sections": [
+            {
+                "title": "什麼是 Cookie",
+                "body": """
+                <p>Cookie 是瀏覽器幫網站保管的一小段文字。你可以把它想成遊樂園發給你的手環：你每次走到同一個入口，工作人員看到手環，就知道你剛剛來過、可能是誰、或有哪些設定。</p>
+                <p>在網站裡，伺服器可以回覆瀏覽器：「請幫我記住這段資料。」之後你再次連到同一個網站時，瀏覽器會自動把符合條件的 cookie 一起送回去。使用者通常不會注意到這件事，但它每次請求都可能發生。</p>
+                <pre><code>Set-Cookie: theme=dark
+Cookie: theme=dark</code></pre>
+                <p>第一行像是網站請瀏覽器存資料，第二行像是瀏覽器下次把資料帶回網站。cookie 可以拿來記住偏好的語言、購物車代號、登入狀態代號，或其他短文字。</p>
+                """,
+            },
+            {
+                "title": "為什麼這會有風險",
+                "body": """
+                <p>cookie 存在你的電腦和瀏覽器裡，所以你可以看見它，也可能修改它。這本身不是問題，因為真正重要的判斷應該由伺服器完成。</p>
+                <p>風險出現在伺服器太相信前端送回來的原始值。例如 cookie 裡只寫著某個身分開關，伺服器看到它就直接相信你是那個身分，沒有再查資料庫、沒有檢查簽章、也沒有確認這是不是伺服器自己核發的結果。這時使用者只要改掉 cookie 內容，就可能讓伺服器做出錯誤判斷。</p>
+                <p>重點不是「cookie 不安全」，而是「不能把使用者能改的文字當成權限證明」。前端可以幫忙記資料，但權限和身分一定要由後端驗證。</p>
+                """,
+            },
+            {
+                "title": "怎麼查看與修改 cookie",
+                "body": """
+                <p>用瀏覽器開啟題目網站後，按 <code>F12</code> 打開開發者工具。不同瀏覽器的名稱略有差異，但大致可以從 Application（應用程式）或 Storage（儲存）分頁找到 Cookies。點進目前網站的網域，就能看到 cookie 名稱和值。</p>
+                <pre><code>操作順序：
+1. 開啟題目頁面
+2. 按 F12 打開開發者工具
+3. 找 Application / Storage
+4. 點 Cookies，再點目前網站
+5. 查看每一筆 cookie 的 Name 和 Value</code></pre>
+                <p>你也可以在 Console（主控台）輸入 <code>document.cookie</code>，瀏覽器會顯示目前頁面能讀到的 cookie 文字。若要練習修改，通常可以在 cookie 表格裡雙擊 Value 欄位，或在 console 設定新的 cookie 文字。</p>
+                <p>改完 cookie 後，重新整理頁面。因為瀏覽器每次連線都會自動附上 cookie，所以伺服器收到的資料也會跟著變。</p>
+                """,
+            },
+            {
+                "title": "正確做法（防禦）",
+                "body": """
+                <p>伺服器端要自己驗證身分，不能只相信前端送來的原始值。常見做法是 session：cookie 裡只放一個隨機且難猜的 session id，真正的使用者身分和權限存在伺服器端。伺服器收到 session id 後，再查自己的資料確認這個人是誰。</p>
+                <p>另一種做法是簽章。簽章可以讓伺服器檢查資料是不是自己發出的、途中有沒有被改過。使用者即使看得到內容，也不能偽造有效簽章。</p>
+                <p>防禦原則很直接：cookie 可以當成「帶回來的收據號碼」，但不能把使用者能修改的收據內容直接當成真實權限。每次涉及登入、管理員、付款、成績或私人資料，都要在後端重新確認。</p>
+                """,
+            },
+            {
+                "title": "關鍵名詞",
+                "body": """
+                <dl>
+                    <dt>Cookie</dt><dd>瀏覽器替網站保存的小段文字，每次連到同一網站時可能會自動送回去。</dd>
+                    <dt>前端</dt><dd>使用者瀏覽器裡看到與能操作的部分，例如 HTML、CSS、JavaScript 和瀏覽器儲存資料。</dd>
+                    <dt>後端</dt><dd>網站伺服器端的程式，負責真正查資料、驗證身分和決定權限。</dd>
+                    <dt>Session</dt><dd>伺服器記住登入狀態的方式，通常讓 cookie 只保存一個查詢用的隨機代號。</dd>
+                    <dt>簽章</dt><dd>用來檢查資料是否由伺服器核發、是否被改過的保護機制。</dd>
+                </dl>
+                """,
+            },
+        ],
+    },
 }
 
 
@@ -470,7 +534,7 @@ BASE_TEMPLATE = """
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 14px;
       margin: 28px 0;
     }
@@ -653,8 +717,8 @@ def index():
             "<p>建議先點一個主題，讀前兩段知道情境，再照例子做小測試。每次操作前先說出你想確認什麼，例如「這個登入框會不會查資料庫」、「curl 會不會停在 302 轉址回應」、「這串文字是不是 Base64」。</p>",
         ),
         (
-            "五大主題",
-            f"<p>本網站包含五個主題：登入和搜尋可能遇到的 SQL Injection、把輸入變成系統命令的 OS 命令注入、網頁跳轉的 HTTP 轉址與 curl、用瀏覽器工具看原始碼、以及把文字還原出來的 Base64 編碼。每張卡片都會帶你到對應頁面。</p><div class=\"grid\">{cards}</div>",
+            "六大主題",
+            f"<p>本網站包含六個主題：登入和搜尋可能遇到的 SQL Injection、把輸入變成系統命令的 OS 命令注入、網頁跳轉的 HTTP 轉址與 curl、用瀏覽器工具看原始碼、把文字還原出來的 Base64 編碼，以及 Cookie 與前端信任。每張卡片都會帶你到對應頁面。</p><div class=\"grid\">{cards}</div>",
         ),
         (
             "練習原則",
@@ -732,6 +796,11 @@ def view_source():
 @app.route("/base64")
 def base64_page():
     return topic_page("base64")
+
+
+@app.route("/cookie")
+def cookie_page():
+    return topic_page("cookie")
 
 
 if __name__ == "__main__":

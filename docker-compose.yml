@@ -69,7 +69,7 @@ services:
     networks:
         internal:
 
-  # ---- AiSP 營隊：一次性初始化（建立 5 題、flag、提示、繁中設定）----
+  # ---- AiSP 營隊：一次性初始化（建立 6 題、flag、提示、繁中設定）----
   seed:
     build: .
     depends_on:
@@ -86,7 +86,7 @@ services:
     networks:
         default:
 
-  # ---- AiSP 營隊：5 個漏洞題目 web app（學員以 host:port 存取）----
+  # ---- AiSP 營隊：6 個漏洞題目 web app（學員以 host:port 存取）----
   chal-sqli:
     build: ./challenges/01-sqli
     restart: always
@@ -134,6 +134,14 @@ services:
     restart: always
     ports:
       - "8105:5000"
+    networks:
+        default:
+
+  chal-cookie:
+    build: ./challenges/06-cookie
+    restart: always
+    ports:
+      - "8106:5000"
     networks:
         default:
 

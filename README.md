@@ -1,17 +1,17 @@
 # AiSP 甄選營隊 CTF
 
-為 AiSP 甄選營隊打造的**一鍵部署 CTF 平台**，以 [CTFd](https://github.com/CTFd/CTFd) 為基礎客製。繁體中文介面、客製深色賽博風 UI、5 道 Web 入門題、站內學習網站、以及「解題才扣提示分」的計分機制。純內網、離線可運行。
+為 AiSP 甄選營隊打造的**一鍵部署 CTF 平台**，以 [CTFd](https://github.com/CTFd/CTFd) 為基礎客製。繁體中文介面、客製深色賽博風 UI、6 道 Web 入門題、站內學習網站、以及「解題才扣提示分」的計分機制。純內網、離線可運行。
 
 ---
 
 ## 特色
 
-- 🚀 **一鍵部署**：`docker compose up -d --build`，自動建立資料庫、5 題、提示、繁中設定
+- 🚀 **一鍵部署**：`docker compose up -d --build`，自動建立資料庫、6 題、提示、繁中設定
 - 🌐 **純內網**：不連任何外部網站 / CDN，離線可跑
 - 🎨 **客製 UI**：深色賽博風、浮動膠囊導覽列、PixelBlast 動態背景
 - 🇹🇼 **全繁體中文**
 - 💡 **提示計分**：開提示**不扣總分**（不會變負）；**解出該題時**才扣（解題淨得 = 題目分數 − 已開提示成本）
-- 📚 **站內學習網站**：5 個主題的入門教材（新手向），取代外部連結
+- 📚 **站內學習網站**：6 個主題的入門教材（新手向），取代外部連結
 - 🔒 **題目容器硬化**：命令注入題以非 root 執行、唯讀檔案系統、丟棄所有 capability
 
 ---
@@ -34,7 +34,7 @@ docker compose up -d --build
 | CTF 主站（學員入口） | `http://<IP>/` |
 | 管理後台 | `http://<IP>/admin` |
 | 站內學習網站 | `http://<IP>:8110/` |
-| 5 個題目 | `http://<IP>:8101` ~ `8105` |
+| 6 個題目 | `http://<IP>:8101` ~ `8106` |
 
 管理者帳號預設 `admin`，密碼見 `.env`。
 
@@ -52,6 +52,7 @@ docker compose up -d --build
 | 3 | 眨眼就消失 | 302 轉址 + curl | 40 | 8103 |
 | 4 | 藏在字裡行間 | 檢視原始碼 / DevTools | 20 | 8104 |
 | 5 | 編碼過的祕徑 | robots.txt + Base64 | 20 | 8105 |
+| 6 | 餅乾裡的身分 | Cookie 竄改（前端信任） | 20 | 8106 |
 
 每題原始碼在 `challenges/NN-*/`，各含 `README.md` 說明攻擊路徑。
 
@@ -67,11 +68,11 @@ docker compose up -d --build
 ## 專案結構
 
 ```
-docker-compose.yml          一鍵編排：CTFd + 5 題容器 + 學習站 + 一次性 seed
+docker-compose.yml          一鍵編排：CTFd + 6 題容器 + 學習站 + 一次性 seed
 CTFd/                        CTFd 本體（客製主題、計分、繁中）
   themes/core/               客製 UI（aisp.css、PixelBlast 背景、繁中模板）
-challenges/                  5 個漏洞題目 web app（各自 Dockerfile）
-learn/                       站內學習網站（Flask，5 主題教材）
+challenges/                  6 個漏洞題目 web app（各自 Dockerfile）
+learn/                       站內學習網站（Flask，6 主題教材）
 seed/                        一次性初始化（建題 / flag / 提示 / 繁中設定）
 .env.example                 部署設定範例
 ```

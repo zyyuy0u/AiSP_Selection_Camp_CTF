@@ -43,7 +43,7 @@
 ```
 docker compose up -d --build
 ```
-第一次會下載映像檔並建置，需數分鐘。完成後會自動：建立資料庫、設定繁體中文、建立 5 題與提示、把題目連結指到你的 IP。
+第一次會下載映像檔並建置，需數分鐘。完成後會自動：建立資料庫、設定繁體中文、建立 6 題與提示、把題目連結指到你的 IP。
 
 檢查狀態：
 ```
@@ -57,7 +57,7 @@ docker compose ps
 
 Windows 防火牆預設會擋外來連線。用**系統管理員**開啟 PowerShell，貼上：
 ```powershell
-New-NetFirewallRule -DisplayName "AiSP CTF" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 80,8101,8102,8103,8104,8105,8110
+New-NetFirewallRule -DisplayName "AiSP CTF" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 80,8101,8102,8103,8104,8105,8106,8110
 ```
 （或第一次有人連線時 Windows 跳出「允許存取」視窗，勾選**私人網路**並允許。）
 
@@ -72,7 +72,7 @@ New-NetFirewallRule -DisplayName "AiSP CTF" -Direction Inbound -Action Allow -Pr
 | **CTF 主站（學員入口）** | `http://<IP>/` |
 | 管理後台 | `http://<IP>/admin`（admin / 見 .env） |
 | 站內學習網站 | `http://<IP>:8110/` |
-| 5 個題目 | `http://<IP>:8101` ~ `http://<IP>:8105` |
+| 6 個題目 | `http://<IP>:8101` ~ `http://<IP>:8106` |
 
 學員只要開 `http://<IP>/` 註冊帳號即可開始。題目頁的「題目網址」與「參考學習資源」都已自動指到你的 IP。
 
